@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Telegram Rewards Hub (Demo)</title>
+  <style>
+    :root{
+      --bg1: #6a4bf6;
+      --bg2: #4eb3f6;
+      --card-bg: #ffffff;
+      --accent: #6e31d8;
+      --btn: #0097d6;
+      --muted: #bdbdbd;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(135deg, #7b4ef8 0%, #9353d9 40%, #7fb1f2 100%);
+      padding:20px;
+      -webkit-font-smoothing:antialiased;
+    }
+    .container{
+      width:360px;
+      max-width:95%;
+      background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border-radius:18px;
+      box-shadow:0 8px 30px rgba(0,0,0,0.25);
+      overflow:hidden;
+    }
+    .header{
+      padding:24px;
+      background: linear-gradient(90deg, #6f3fe0, #2fb4f6);
+      color:white;
+      text-align:center;
+    }
+    .header h1{ margin: 0; font-size:20px; letter-spacing:0.2px;}
+    .header p{ margin:8px 0 0; opacity:0.95; font-size:14px;}
+    .card{
+      background:var(--card-bg);
+      margin:16px;
+      border-radius:12px;
+      padding:18px;
+      box-shadow: 0 6px 18px rgba(16,24,40,0.06);
+    }
+    .title{ text-align:center; color:var(--accent); font-weight:700; margin-bottom:8px; }
+    .sub{ text-align:center; color:#6b6b6b; margin-bottom:14px; }
+    .list{ display:flex; flex-direction:column; gap:12px; max-height:350px; overflow:auto; padding-right:6px; }
+    .item{
+      display:flex; align-items:center; justify-content:space-between;
+      background:#f7f7fb; padding:10px 12px; border-radius:10px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+    }
+    .left{ display:flex; align-items:center; gap:12px; max-width:68%; }
+    .circle{ width:36px; height:36px; border-radius:50%; background:linear-gradient(180deg,#6f3fe0,#8b5afc); color:white; display:flex; align-items:center; justify-content:center; font-weight:700; flex:0 0 36px;}
+    .txt{ font-weight:600; color:#222; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:200px; }
+    .status{ font-size:12px; color:#666; margin-top:3px; font-weight:700; }
+    .join-btn{
+      background:var(--btn); color:white; border:none; padding:8px 12px; border-radius:8px; cursor:pointer; font-weight:700;
+    }
+    .join-btn[disabled]{ background:#a6d6ee; cursor:not-allowed; }
+    .withdraw{
+      margin-top:16px;
+      width:100%;
+      padding:12px;
+      border-radius:10px;
+      border:none;
+      font-weight:800;
+      letter-spacing:0.6px;
+      cursor:pointer;
+      background:var(--muted);
+      color:white;
+    }
+    .withdraw.enabled{ background:linear-gradient(90deg,#1ea7d8,#0b9bd6); cursor:pointer; }
+    .footer{ text-align:center; font-size:12px; color:#c7c7c7; margin:14px 0 18px; }
+    .upi-box{ margin-top:12px; display:flex; gap:8px; align-items:center; }
+    .upi-box input{ flex:1; padding:10px; border-radius:8px; border:1px solid #e2e2e2; }
+    .note{ font-size:13px; color:#7b7b7b; margin-top:8px; }
+    .verified-badge{ background:#e7f9f0; color:#1e8f56; padding:4px 8px; border-radius:999px; font-weight:700; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-label="Demo giveaway">
+    <div class="header">
+      <h1>Telegram Rewards Hub (Demo)</h1>
+      <p>Claim your demo ₹350 — UI simulation only</p>
+    </div>
+
+    <div class="card" id="card">
+      <div class="title">JOIN TELEGRAM CHANNELS</div>
+      <div class="sub" id="progress">0/9 channels joined</div>
+
+      <div class="list" id="channelList" aria-live="polite">
+        <!-- populated by JS -->
+      </div>
+
+      <div class="upi-box">
+        <input id="upiInput" placeholder="Enter UPI ID (demo only, not stored)" aria-label="UPI ID" disabled>
+      </div>
+      <div class="note">Note: This is a <strong>demo</strong>. No real money or UPI is used.</div>
+
+      <button id="withdrawBtn" class="withdraw" aria-live="polite" disabled>COMPLETE WITHDRAWAL</button>
+    </div>
+
+    <div class="footer">© Demo Telegram Rewards Hub | For testing only</div>
+  </div>
+
+  <script>
+    // Channels taken from user input (names are generic; links provided)
+    const channels = [
+      { name: "Telegram Channel 1", url: "https://t.me/+nxUu-w3yNPs1OWY1" },
+      { name: "Telegram Channel 2", url: "https://t.me/+xyfHXKLZalsyMmM1" },
+      { name: "Telegram Channel 3", url: "https://t.me/+d6hFmFlKxFBmNTI1" },
+      { name: "Telegram Channel 4", url: "https://t.me/+n_IXFti4jm1hYmY1" },
+      { name: "Telegram Channel 5", url: "https://t.me/+9eMHIKzz0tYyNDY1" },
+      { name: "Telegram Channel 6", url: "https://t.me/+TyePIq4DG3A5OWY9" },
+      { name: "Telegram Channel 7", url: "https://t.me/+PBO33qlkJhdmZTM1" },
+      { name: "Telegram Channel 8", url: "https://t.me/+HKAAl64AumI3ZGJl" },
+      { name: "Telegram Channel 9", url: "https://t.me/addlist/dPBc2s0xOOUwYzk1" }
+    ];
+
+    const channelList = document.getElementById('channelList');
+    const progressText = document.getElementById('progress');
+    const withdrawBtn = document.getElementById('withdrawBtn');
+    const upiInput = document.getElementById('upiInput');
+
+    const joined = new Array(channels.length).fill(false);
+
+    function renderChannels(){
+      channelList.innerHTML = '';
+      channels.forEach((ch, i) => {
+        const item = document.createElement('div');
+        item.className = 'item';
+
+        const left = document.createElement('div');
+        left.className = 'left';
+
+        const circle = document.createElement('div');
+        circle.className = 'circle';
+        circle.textContent = i+1;
+
+        const textWrap = document.createElement('div');
+        textWrap.style.minWidth = '0';
+        const title = document.createElement('div');
+        title.className = 'txt';
+        title.textContent = ch.name;
+        const status = document.createElement('div');
+        status.className = 'status';
+        status.id = 'status-'+i;
+        status.textContent = joined[i] ? 'Verified' : '';
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(status);
+        left.appendChild(circle);
+        left.appendChild(textWrap);
+
+        const right = document.createElement('div');
+        right.style.display = 'flex';
+        right.style.alignItems = 'center';
+
+        if(joined[i]){
+          const ver = document.createElement('div');
+          ver.className = 'verified-badge';
+          ver.textContent = 'VERIFIED';
+          right.appendChild(ver);
+        } else {
+          const btn = document.createElement('button');
+          btn.className = 'join-btn';
+          btn.textContent = 'Join';
+          btn.onclick = () => simulateJoin(i, btn);
+          right.appendChild(btn);
+        }
+
+        item.appendChild(left);
+        item.appendChild(right);
+        channelList.appendChild(item);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress(){
+      const count = joined.filter(Boolean).length;
+      progressText.textContent = `${count}/${channels.length} channels joined`;
+      if(count === channels.length){
+        upiInput.disabled = false;
+        withdrawBtn.classList.add('enabled');
+        withdrawBtn.removeAttribute('disabled');
+        withdrawBtn.textContent = 'WITHDRAW';
+        withdrawBtn.disabled = false;
+      } else {
+        upiInput.disabled = true;
+        withdrawBtn.classList.remove('enabled');
+        withdrawBtn.setAttribute('disabled','true');
+        withdrawBtn.textContent = 'COMPLETE WITHDRAWAL';
+        withdrawBtn.disabled = true;
+      }
+    }
+
+    function simulateJoin(index, btn){
+      // open the telegram link in a new tab so user can actually attempt to join
+      try {
+        window.open(channels[index].url, '_blank');
+      } catch(e) {
+        console.warn('Could not open link.', e);
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Joining...';
+      setTimeout(() => {
+        joined[index] = true;
+        renderChannels();
+        showToast(`Channel ${index+1} verified (demo).`);
+      }, 1000 + Math.random()*1000);
+    }
+
+    function showToast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg;
+      Object.assign(t.style, {
+        position:'fixed', left:'50%', transform:'translateX(-50%)',
+        bottom:'22px', background:'#111', color:'white', padding:'10px 14px', borderRadius:'8px', opacity:0.95, zIndex:9999
+      });
+      document.body.appendChild(t);
+      setTimeout(()=> t.remove(), 2500);
+    }
+
+    withdrawBtn.addEventListener('click', () => {
+      const allJoined = joined.every(Boolean);
+      if(!allJoined){
+        alert('पहले सभी channels join करें — First complete all tasks before withdrawal.');
+        return;
+      }
+      const upi = upiInput.value.trim();
+      if(!upi){
+        alert('कृपया demo UPI ID दर्ज करें (यह सुरक्षित demo है)।');
+        upiInput.focus();
+        return;
+      }
+
+      withdrawBtn.disabled = true;
+      withdrawBtn.textContent = 'Processing...';
+      setTimeout(() => {
+        alert('WITHDRAWAL successful (demo). Please Wait 2-4 Hours.\n\nNote: यह केवल demo message है — कोई वास्तविक पैसा भेजा नहीं गया।');
+        withdrawBtn.textContent = 'WITHDRAWAL SUCCESSFUL';
+      }, 1400 + Math.random()*1200);
+    });
+
+    // initial render
+    renderChannels();
+  </script>
+</body>
+  </html>
